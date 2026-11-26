@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jejak_pahlawan/core/app_theme.dart';
-import 'package:jejak_pahlawan/screens/tes_koneksi_page.dart';
+import 'package:jejak_pahlawan/screens/splash_page.dart';
 
 void main() {
   runApp(const JejakPahlawanApp());
@@ -33,7 +33,7 @@ class JejakPahlawanApp extends StatelessWidget {
           ),
         );
       },
-      home: const TesKoneksiPage(),
+      home: const SplashPage(),
     );
   }
 }
