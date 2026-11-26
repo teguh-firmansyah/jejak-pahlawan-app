@@ -1,8 +1,12 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:jejak_pahlawan/core/api_constant.dart';
+import 'package:jejak_pahlawan/services/api_exception.dart';
+import 'package:jejak_pahlawan/services/auth_service.dart';
+import 'package:jejak_pahlawan/services/era_service.dart';
+import 'package:jejak_pahlawan/services/hero_note_service.dart';
+import 'package:jejak_pahlawan/services/hero_service.dart';
+
+const String _email = 'teguh@example.com';
+const String _password = 'rahasia123';
 
 class TesKoneksiPage extends StatefulWidget {
   const TesKoneksiPage({super.key});
@@ -12,21 +16,66 @@ class TesKoneksiPage extends StatefulWidget {
 }
 
 class _TesKoneksiPageState extends State<TesKoneksiPage> {
-  late final Future<String> _pahlawan = _tesPahlawan();
-  late final Future<String> _laravel = _tesLaravel();
+  final List<String> _log = [];
+  bool _berjalan = false;
 
-  Future<String> _tesPahlawan() async {
-    final res = await http.get(Uri.parse(ApiConstant.heroesUrl));
-    final list = jsonDecode(res.body) as List;
-    return 'Berhasil: ${list.length} pahlawan (status ${res.statusCode})';
+  Future<void> _langkah(String nama, Future<String> Function() aksi) async {
+    String hasil;
+    try {
+      hasil = await aksi();
+    } on ApiException catch (e) {
+      hasil = 'GAGAL: ${e.message}';
+    } catch (e) {
+      hasil = 'GAGAL: $e';
+    }
+    if (!mounted) return;
+    setState(() => _log.add('$nama -> $hasil'));
   }
 
-  Future<String> _tesLaravel() async {
-    final res = await http.get(
-      Uri.parse('${ApiConstant.baseUrl}/user'),
-      headers: {'Accept': 'application/json'},
-    );
-    return 'Laravel terjangkau (status ${res.statusCode}; 401 itu normal karena belum login)';
+  Future<void> _jalankan() async {
+    setState(() {
+      _log.clear();
+      _berjalan = true;
+    });
+
+    final auth = AuthService();
+
+    await _langkah('Login', () async {
+      final u = await auth.login(email: _email, password: _password);
+      return 'OK: ${u.name} (${u.email})';
+    });
+    await _langkah('Ambil user dari token', () async {
+      final u = await auth.currentUser();
+      return 'OK: ${u.name}';
+    });
+    await _langkah('Daftar era', () async {
+      final eras = await EraService().getAll();
+      return 'OK: ${eras.length} era (${eras.map((e) => e.name).join(', ')})';
+    });
+    await _langkah('Daftar catatan pahlawan', () async {
+      final notes = await HeroNoteService().getAll();
+      return 'OK: ${notes.length} catatan';
+    });
+    await _langkah('Daftar pahlawan (public API)', () async {
+      final list = await HeroService().fetchAll();
+      final teks = list.firstWhere((p) => int.tryParse(p.birthYear) == null);
+      return 'OK: ${list.length} pahlawan; tahun lahir teks: '
+          '${teks.name} = "${teks.birthYear}"';
+    });
+    await _langkah('Logout', () async {
+      await auth.logout();
+      return 'OK';
+    });
+    await _langkah('Ambil user setelah logout (harus ditolak)', () async {
+      try {
+        await auth.currentUser();
+        return 'SALAH: seharusnya ditolak';
+      } on ApiException catch (e) {
+        return 'OK, ditolak (${e.statusCode}): ${e.message}';
+      }
+    });
+
+    if (mounted) setState(() => _berjalan = false);
   }
 
   @override
@@ -36,59 +85,21 @@ class _TesKoneksiPageState extends State<TesKoneksiPage> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Center(
-            child: Image.asset(
-              'images/pahlawan1.jpeg',
-              height: 100,
-              errorBuilder: (_, _, _) => const Text('Logo tidak ditemukan'),
+          ElevatedButton(
+            onPressed: _berjalan ? null : _jalankan,
+            child: Text(_berjalan ? 'Berjalan...' : 'Jalankan tes layanan'),
+          ),
+          const SizedBox(height: 12),
+          ..._log.map(
+            (baris) => Card(
+              color: Colors.white,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(baris),
+              ),
             ),
           ),
-          const SizedBox(height: 16),
-          _HasilTes(judul: 'API pahlawan (Vercel)', hasil: _pahlawan),
-          const SizedBox(height: 12),
-          _HasilTes(judul: 'API Laravel', hasil: _laravel),
         ],
-      ),
-    );
-  }
-}
-
-class _HasilTes extends StatelessWidget {
-  const _HasilTes({required this.judul, required this.hasil});
-
-  final String judul;
-  final Future<String> hasil;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: FutureBuilder<String>(
-          future: hasil,
-          builder: (context, snap) {
-            String teks;
-            if (snap.connectionState != ConnectionState.done) {
-              teks = 'Memuat...';
-            } else if (snap.hasError) {
-              teks = 'GAGAL: ${snap.error}';
-            } else {
-              teks = snap.data!;
-            }
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  judul,
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                Text(teks),
-              ],
-            );
-          },
-        ),
       ),
     );
   }
