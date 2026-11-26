@@ -40,7 +40,7 @@ class _TesKoneksiPageState extends State<TesKoneksiPage> {
             child: Image.asset(
               'images/pahlawan1.jpeg',
               height: 100,
-              errorBuilder: (_, __, ___) => const Text('Logo tidak ditemukan'),
+              errorBuilder: (_, _, _) => const Text('Logo tidak ditemukan'),
             ),
           ),
           const SizedBox(height: 16),
