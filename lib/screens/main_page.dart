@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:jejak_pahlawan/models/app_user.dart';
+import 'package:jejak_pahlawan/screens/explore_page.dart';
+import 'package:jejak_pahlawan/screens/koleksi_page.dart';
 import 'package:jejak_pahlawan/screens/profil_page.dart';
 
 class MainPage extends StatefulWidget {
@@ -13,6 +15,14 @@ class MainPage extends StatefulWidget {
 
 class _MainPageState extends State<MainPage> {
   int _index = 0;
+  int _versiKoleksi = 0;
+
+  void _bukaKoleksi() {
+    setState(() {
+      _index = 1;
+      _versiKoleksi++;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -20,14 +30,19 @@ class _MainPageState extends State<MainPage> {
       body: IndexedStack(
         index: _index,
         children: [
-          const _TabSementara(judul: 'Explore'),
-          const _TabSementara(judul: 'Koleksi'),
+          ExplorePage(onLihatKoleksi: _bukaKoleksi),
+          KoleksiPage(refreshSignal: _versiKoleksi),
           ProfilPage(user: widget.user),
         ],
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) {
+          setState(() {
+            _index = i;
+            if (i == 1) _versiKoleksi++;
+          });
+        },
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.explore_outlined),
@@ -46,20 +61,6 @@ class _MainPageState extends State<MainPage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _TabSementara extends StatelessWidget {
-  const _TabSementara({required this.judul});
-
-  final String judul;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(judul)),
-      body: Center(child: Text('Halaman $judul segera hadir.')),
     );
   }
 }
