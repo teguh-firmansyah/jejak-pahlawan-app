@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/models/pahlawan.dart';
-import 'package:jejak_pahlawan/screens/detail_pahlawan_page.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
-import 'package:jejak_pahlawan/services/hero_service.dart';
+import 'package:jejak_pahlawan/services/public_api_service.dart';
+import 'package:jejak_pahlawan/routes/app_routing.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key, required this.onLihatKoleksi});
@@ -14,7 +14,7 @@ class ExplorePage extends StatefulWidget {
 }
 
 class _ExplorePageState extends State<ExplorePage> {
-  late Future<List<Pahlawan>> _future = HeroService().fetchAll();
+  late Future<List<Pahlawan>> _future = PublicApiService().fetchAll();
   final _cari = TextEditingController();
   String _kata = '';
 
@@ -26,15 +26,15 @@ class _ExplorePageState extends State<ExplorePage> {
 
   void _muatUlang() {
     setState(() {
-      _future = HeroService().fetchAll();
+      _future = PublicApiService().fetchAll();
     });
   }
 
   Future<void> _buka(Pahlawan p) async {
-    final namaEra = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => DetailPahlawanPage(pahlawan: p)),
-    );
-    if (namaEra == null || !mounted) return;
+    final hasil = await Navigator.of(context)
+        .pushNamed(AppRoutes.detail, arguments: p);
+    if (hasil is! String || !mounted) return;
+    final namaEra = hasil;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(

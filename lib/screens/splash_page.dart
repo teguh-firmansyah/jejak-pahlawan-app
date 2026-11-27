@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/models/app_user.dart';
-import 'package:jejak_pahlawan/screens/login_page.dart';
-import 'package:jejak_pahlawan/screens/main_page.dart';
+import 'package:jejak_pahlawan/routes/app_routing.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
 import 'package:jejak_pahlawan/services/auth_service.dart';
 import 'package:jejak_pahlawan/services/token_storage.dart';
@@ -28,11 +27,12 @@ class _SplashPageState extends State<SplashPage> {
     final user = await userFuture;
 
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => user == null ? const LoginPage() : MainPage(user: user),
-      ),
-    );
+    if (user == null) {
+      Navigator.of(context).pushReplacementNamed(AppRoutes.login);
+    } else {
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.main, arguments: user);
+    }
   }
 
   Future<AppUser?> _cekUser(AuthService auth) async {

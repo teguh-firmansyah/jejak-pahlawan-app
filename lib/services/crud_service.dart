@@ -1,12 +1,44 @@
+import 'package:jejak_pahlawan/models/era.dart';
 import 'package:jejak_pahlawan/models/hero_note.dart';
 import 'package:jejak_pahlawan/services/api_client.dart';
 
-class HeroNoteService {
-  HeroNoteService({ApiClient? api}) : _api = api ?? ApiClient();
+class CrudService {
+  CrudService({ApiClient? api}) : _api = api ?? ApiClient();
 
   final ApiClient _api;
 
-  Future<List<HeroNote>> getAll({int? eraId}) async {
+  Future<List<Era>> getEras() async {
+    final body = await _api.get('/eras');
+    return (body['data'] as List)
+        .map((e) => Era.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  Future<Era> createEra({required String name, String description = ''}) async {
+    final body = await _api.post('/eras', {
+      'name': name,
+      'description': description,
+    });
+    return Era.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<Era> updateEra({
+    required int id,
+    required String name,
+    String description = '',
+  }) async {
+    final body = await _api.put('/eras/$id', {
+      'name': name,
+      'description': description,
+    });
+    return Era.fromJson(body['data'] as Map<String, dynamic>);
+  }
+
+  Future<void> deleteEra(int id) async {
+    await _api.delete('/eras/$id');
+  }
+
+  Future<List<HeroNote>> getHeroNotes({int? eraId}) async {
     final body = await _api.get(
       '/hero-notes',
       query: eraId == null ? null : {'era_id': eraId.toString()},
@@ -16,7 +48,7 @@ class HeroNoteService {
         .toList();
   }
 
-  Future<HeroNote> create({
+  Future<HeroNote> createHeroNote({
     required int eraId,
     required String name,
     String birthYear = '',
@@ -31,7 +63,7 @@ class HeroNoteService {
     return HeroNote.fromJson(body['data'] as Map<String, dynamic>);
   }
 
-  Future<HeroNote> update({
+  Future<HeroNote> updateHeroNote({
     required int id,
     required int eraId,
     required String name,
@@ -47,7 +79,7 @@ class HeroNoteService {
     return HeroNote.fromJson(body['data'] as Map<String, dynamic>);
   }
 
-  Future<void> delete(int id) async {
+  Future<void> deleteHeroNote(int id) async {
     await _api.delete('/hero-notes/$id');
   }
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/models/era.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
-import 'package:jejak_pahlawan/services/era_service.dart';
+import 'package:jejak_pahlawan/services/crud_service.dart';
 import 'package:jejak_pahlawan/widgets/form_era_dialog.dart';
 import 'package:jejak_pahlawan/widgets/galat_view.dart';
 import 'package:jejak_pahlawan/widgets/konfirmasi_dialog.dart';
@@ -18,13 +18,13 @@ class EraTab extends StatefulWidget {
 }
 
 class _EraTabState extends State<EraTab> {
-  late Future<List<Era>> _future = EraService().getAll();
+  late Future<List<Era>> _future = CrudService().getEras();
 
   @override
   void didUpdateWidget(covariant EraTab oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.versi != widget.versi) {
-      _future = EraService().getAll();
+      _future = CrudService().getEras();
     }
   }
 
@@ -65,7 +65,7 @@ class _EraTabState extends State<EraTab> {
     if (!yakin || !mounted) return;
 
     try {
-      await EraService().delete(era.id);
+      await CrudService().deleteEra(era.id);
       if (!mounted) return;
       _pesan('Era berhasil dihapus.');
       widget.onBerubah();
@@ -104,7 +104,7 @@ class _EraTabState extends State<EraTab> {
                 return GalatView(
                   pesan: e is ApiException ? e.message : 'Gagal memuat era.',
                   onUlang: () =>
-                      setState(() => _future = EraService().getAll()),
+                      setState(() => _future = CrudService().getEras()),
                 );
               }
               if (!snap.hasData) {

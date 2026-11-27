@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
-import 'package:jejak_pahlawan/screens/main_page.dart';
-import 'package:jejak_pahlawan/screens/register_page.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
 import 'package:jejak_pahlawan/services/auth_service.dart';
 import 'package:jejak_pahlawan/widgets/app_logo.dart';
 import 'package:jejak_pahlawan/widgets/app_text_field.dart';
+import 'package:jejak_pahlawan/routes/app_routing.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -42,9 +41,8 @@ class _LoginPageState extends State<LoginPage> {
         password: _password.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => MainPage(user: user)),
-      );
+      Navigator.of(context)
+          .pushReplacementNamed(AppRoutes.main, arguments: user);
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() {
@@ -61,11 +59,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _keRegister() async {
-    final email = await Navigator.of(context)
-        .push<String>(MaterialPageRoute(builder: (_) => const RegisterPage()));
-    if (email != null && mounted) {
+    final hasil = await Navigator.of(context).pushNamed(AppRoutes.register);
+    if (hasil is String && mounted) {
       setState(() {
-        _email.text = email;
+        _email.text = hasil;
         _password.clear();
         _error = null;
       });

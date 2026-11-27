@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/models/era.dart';
 import 'package:jejak_pahlawan/models/hero_note.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
-import 'package:jejak_pahlawan/services/era_service.dart';
-import 'package:jejak_pahlawan/services/hero_note_service.dart';
+import 'package:jejak_pahlawan/services/crud_service.dart';
 import 'package:jejak_pahlawan/widgets/form_catatan_dialog.dart';
 import 'package:jejak_pahlawan/widgets/galat_view.dart';
 import 'package:jejak_pahlawan/widgets/konfirmasi_dialog.dart';
@@ -32,14 +31,14 @@ class _CatatanTabState extends State<CatatanTab> {
   late Future<_Data> _future = _muat();
 
   Future<_Data> _muat() async {
-    final service = HeroNoteService();
-    final eras = await EraService().getAll();
-    var notes = await service.getAll(eraId: _eraFilter);
+    final service = CrudService();
+    final eras = await CrudService().getEras();
+    var notes = await service.getHeroNotes(eraId: _eraFilter);
 
     // Kalau era yang difilter sudah tidak ada, kembali ke "Semua era".
     if (_eraFilter != null && !eras.any((e) => e.id == _eraFilter)) {
       _eraFilter = null;
-      notes = await service.getAll();
+      notes = await service.getHeroNotes();
     }
     _eras = eras;
     return _Data(eras, notes);
@@ -96,7 +95,7 @@ class _CatatanTabState extends State<CatatanTab> {
     if (!yakin || !mounted) return;
 
     try {
-      await HeroNoteService().delete(n.id);
+      await CrudService().deleteHeroNote(n.id);
       if (!mounted) return;
       _pesan('Catatan berhasil dihapus.');
       widget.onBerubah();

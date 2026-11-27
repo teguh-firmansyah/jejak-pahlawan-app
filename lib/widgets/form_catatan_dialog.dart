@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:jejak_pahlawan/models/era.dart';
 import 'package:jejak_pahlawan/models/hero_note.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
-import 'package:jejak_pahlawan/services/hero_note_service.dart';
+import 'package:jejak_pahlawan/services/crud_service.dart';
 import 'package:jejak_pahlawan/widgets/app_text_field.dart';
 
 class FormCatatanDialog extends StatefulWidget {
@@ -63,10 +63,10 @@ class _FormCatatanDialogState extends State<FormCatatanDialog> {
     });
 
     try {
-      final service = HeroNoteService();
+      final service = CrudService();
       final catatan = widget.catatan;
       if (catatan == null) {
-        await service.create(
+        await service.createHeroNote(
           eraId: _eraId!,
           name: _name.text.trim(),
           birthYear: _lahir.text.trim(),
@@ -75,7 +75,7 @@ class _FormCatatanDialogState extends State<FormCatatanDialog> {
           summary: _ringkasan.text.trim(),
         );
       } else {
-        await service.update(
+        await service.updateHeroNote(
           id: catatan.id,
           eraId: _eraId!,
           name: _name.text.trim(),

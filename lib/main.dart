@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
-import 'package:jejak_pahlawan/screens/splash_page.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
+import 'package:jejak_pahlawan/routes/app_routing.dart';
 
 void main() {
   runApp(const JejakPahlawanApp());
@@ -14,8 +14,27 @@ class JejakPahlawanApp extends StatelessWidget {
     return MaterialApp(
       title: 'Jejak Pahlawan',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      // Membatasi lebar tampilan seperti layar HP (maks 480 px) dan menaruhnya di tengah.
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          primary: AppColors.primary,
+          onPrimary: Colors.white,
+          brightness: Brightness.light,
+        ),
+        scaffoldBackgroundColor: AppColors.cream,
+        appBarTheme: const AppBarTheme(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          centerTitle: true,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+          ),
+        ),
+      ),
       builder: (context, child) {
         return Container(
           color: AppColors.outerBackground,
@@ -33,7 +52,11 @@ class JejakPahlawanApp extends StatelessWidget {
           ),
         );
       },
-      home: const SplashPage(),
+      initialRoute: AppRoutes.splash,
+      onGenerateRoute: AppRouting.onGenerateRoute,
+      onGenerateInitialRoutes: (initialRoute) => [
+        AppRouting.onGenerateRoute(const RouteSettings(name: AppRoutes.splash)),
+      ],
     );
   }
 }

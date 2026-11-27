@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/models/era.dart';
 import 'package:jejak_pahlawan/models/pahlawan.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
-import 'package:jejak_pahlawan/services/era_service.dart';
-import 'package:jejak_pahlawan/services/hero_note_service.dart';
+import 'package:jejak_pahlawan/services/crud_service.dart';
 
 class DetailPahlawanPage extends StatefulWidget {
   const DetailPahlawanPage({super.key, required this.pahlawan});
@@ -32,9 +31,9 @@ class _DetailPahlawanPageState extends State<DetailPahlawanPage> {
 
     setState(() => _menyimpan = true);
     try {
-      final service = HeroNoteService();
+      final service = CrudService();
 
-      final sudahAda = await service.getAll(eraId: era.id);
+      final sudahAda = await service.getHeroNotes(eraId: era.id);
       final kembar = sudahAda.any(
         (n) => n.name.toLowerCase() == p.name.toLowerCase(),
       );
@@ -45,7 +44,7 @@ class _DetailPahlawanPageState extends State<DetailPahlawanPage> {
         return;
       }
 
-      await service.create(
+      await service.createHeroNote(
         eraId: era.id,
         name: p.name,
         birthYear: p.birthYear,
@@ -178,7 +177,7 @@ class _PilihEraDialog extends StatefulWidget {
 }
 
 class _PilihEraDialogState extends State<_PilihEraDialog> {
-  late final Future<List<Era>> _future = EraService().getAll();
+  late final Future<List<Era>> _future = CrudService().getEras();
   Era? _terpilih;
 
   @override

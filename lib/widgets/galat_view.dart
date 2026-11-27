@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 
 class GalatView extends StatelessWidget {
   const GalatView({super.key, required this.pesan, required this.onUlang});

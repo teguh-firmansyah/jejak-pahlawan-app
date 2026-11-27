@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:jejak_pahlawan/models/era.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
-import 'package:jejak_pahlawan/services/era_service.dart';
+import 'package:jejak_pahlawan/services/crud_service.dart';
 import 'package:jejak_pahlawan/widgets/app_text_field.dart';
 
 class FormEraDialog extends StatefulWidget {
@@ -37,15 +37,15 @@ class _FormEraDialogState extends State<FormEraDialog> {
     });
 
     try {
-      final service = EraService();
+      final service = CrudService();
       final era = widget.era;
       if (era == null) {
-        await service.create(
+        await service.createEra(
           name: _name.text.trim(),
           description: _description.text.trim(),
         );
       } else {
-        await service.update(
+        await service.updateEra(
           id: era.id,
           name: _name.text.trim(),
           description: _description.text.trim(),

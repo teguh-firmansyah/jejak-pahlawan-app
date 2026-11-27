@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:jejak_pahlawan/core/app_theme.dart';
+import 'package:jejak_pahlawan/constants/app_colors.dart';
 import 'package:jejak_pahlawan/models/app_user.dart';
-import 'package:jejak_pahlawan/screens/login_page.dart';
 import 'package:jejak_pahlawan/services/auth_service.dart';
+import 'package:jejak_pahlawan/routes/app_routing.dart';
 
 class ProfilPage extends StatefulWidget {
   const ProfilPage({super.key, required this.user});
@@ -39,10 +39,8 @@ class _ProfilPageState extends State<ProfilPage> {
     setState(() => _loading = true);
     await AuthService().logout();
     if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const LoginPage()),
-      (route) => false,
-    );
+    Navigator.of(context)
+        .pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
   }
 
   @override

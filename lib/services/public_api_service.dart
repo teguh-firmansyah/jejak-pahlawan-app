@@ -1,12 +1,11 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:jejak_pahlawan/core/api_constant.dart';
+import 'package:jejak_pahlawan/constants/api_constant.dart';
 import 'package:jejak_pahlawan/models/pahlawan.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
 
-class HeroService {
+class PublicApiService {
   Future<List<Pahlawan>> fetchAll() async {
     try {
       final res = await http

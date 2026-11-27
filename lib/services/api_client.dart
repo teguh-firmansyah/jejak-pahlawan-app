@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:jejak_pahlawan/core/api_constant.dart';
+import 'package:jejak_pahlawan/constants/api_constant.dart';
 import 'package:jejak_pahlawan/services/api_exception.dart';
 import 'package:jejak_pahlawan/services/token_storage.dart';
 
