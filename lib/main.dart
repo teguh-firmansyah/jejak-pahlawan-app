@@ -36,19 +36,13 @@ class JejakPahlawanApp extends StatelessWidget {
         ),
       ),
       builder: (context, child) {
-        return Container(
+        return ColoredBox(
           color: AppColors.outerBackground,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Flexible(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 480),
-                  child: child!,
-                ),
-              ),
-            ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: child!,
+            ),
           ),
         );
       },

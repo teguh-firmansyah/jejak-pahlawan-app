@@ -8,11 +8,40 @@ class AppLogo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      'images/pahlawan1.jpeg',
+    final radius = BorderRadius.circular(size * 0.24);
+
+    return Container(
+      width: size,
       height: size,
-      errorBuilder: (_, _, _) =>
-          Icon(Icons.flag, size: size, color: AppColors.primary),
+      padding: EdgeInsets.all(size * 0.05),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: radius,
+        border: Border.all(color: AppColors.border, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: 0.12),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(size * 0.19),
+        child: Image.asset(
+          'images/pahlawan1.jpeg',
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => Container(
+            color: AppColors.primarySoft,
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.account_balance_rounded,
+              size: size * 0.46,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
